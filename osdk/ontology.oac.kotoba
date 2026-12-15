@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-0910
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.petroleumservicescoordination.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-0910")
+  (:iri-base "https://itonami.cloud/ns/petroleum-services-coordination#")
+
+  (class :petroleum-services-coordination/ServiceOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:petroleum-services-coordination/DomainGovernedArtifact])
+    (:primary-key :petroleum-services-coordination/entityId)
+    (:required [:petroleum-services-coordination/entityId :petroleum-services-coordination/orderCode :petroleum-services-coordination/requestedServiceType :petroleum-services-coordination/verificationStatus :petroleum-services-coordination/scopeBoundaryCheck :petroleum-services-coordination/intakeTimestamp :petroleum-services-coordination/estimatedDurationHours])
+    (:invariant "scopeBoundaryCheck must be true for all ServiceOrder records; any action with scopeBoundaryCheck=false must be rejected before reaching the")
+    (:meaning "Invariant enforcer that hard-blocks any action encroaching on operator-exclusive decisions (drilling, well-control, completion) with no over"))
+
+  (class :petroleum-services-coordination/CrewDispatch
+    (:extends [:kotoba/Resource])
+    (:implements [:petroleum-services-coordination/DomainGovernedArtifact])
+    (:primary-key :petroleum-services-coordination/entityId)
+    (:required [:petroleum-services-coordination/entityId :petroleum-services-coordination/crewId :petroleum-services-coordination/scheduledStart :petroleum-services-coordination/scheduledEnd :petroleum-services-coordination/dispatchStatus :petroleum-services-coordination/governorApprovalRequired :petroleum-services-coordination/crewSize])
+    (:invariant "No CrewDispatch with dispatchStatus=confirmed may exist without a corresponding GovernorPolicy approval recorded in AuditLedgerEntry.")
+    (:meaning "Governor-gated approval checkpoint that intercepts CrewDispatch actions when governorApprovalThreshold is exceeded."))
+
+  (class :petroleum-services-coordination/SiteLogistics
+    (:extends [:kotoba/Resource])
+    (:implements [:petroleum-services-coordination/DomainGovernedArtifact])
+    (:primary-key :petroleum-services-coordination/entityId)
+    (:required [:petroleum-services-coordination/entityId :petroleum-services-coordination/siteIdentifier :petroleum-services-coordination/transportMode :petroleum-services-coordination/supplyManifestCount :petroleum-services-coordination/hazmatFlag :petroleum-services-coordination/logisticsTimestamp :petroleum-services-coordination/estimatedTransitHours])
+    (:invariant "escalatedToHuman must always be true for every SafetyIncident; automated resolution of safety incidents is prohibited.")
+    (:meaning "Mandatory escalation rule ensuring all SafetyIncident records are routed to human review."))
+
+  (class :petroleum-services-coordination/SafetyIncident
+    (:extends [:kotoba/Resource])
+    (:implements [:petroleum-services-coordination/DomainGovernedArtifact])
+    (:primary-key :petroleum-services-coordination/entityId)
+    (:required [:petroleum-services-coordination/entityId :petroleum-services-coordination/incidentCode :petroleum-services-coordination/severityLevel :petroleum-services-coordination/escalatedToHuman :petroleum-services-coordination/incidentTimestamp :petroleum-services-coordination/affectedPersonnelCount :petroleum-services-coordination/incidentDescription])
+    (:invariant "immutable must always be true for AuditLedgerEntry; no update or delete operation may modify existing audit entries.")
+    (:meaning "Append-only audit ledger guaranteeing independent operational records for the contractor."))
+
+  (class :petroleum-services-coordination/GovernorPolicy
+    (:extends [:kotoba/Resource])
+    (:implements [:petroleum-services-coordination/DomainGovernedArtifact])
+    (:primary-key :petroleum-services-coordination/entityId)
+    (:required [:petroleum-services-coordination/entityId :petroleum-services-coordination/policyCategory :petroleum-services-coordination/hardBlockedActions :petroleum-services-coordination/governorApprovalThreshold :petroleum-services-coordination/policyActive :petroleum-services-coordination/lastModified])
+    (:invariant "All objectTypes and linkTypes must be forkable under AGPL-3.0-or-later; no proprietary data lock-in may exist in the ontology schema.")
+    (:meaning "Domain boundary concept ensuring the contractor maintains independent operational records rather than renting a closed field-services SaaS."))
+
+  (class :petroleum-services-coordination/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:petroleum-services-coordination/DomainGovernedArtifact])
+    (:primary-key :petroleum-services-coordination/entityId)
+    (:required [:petroleum-services-coordination/entityId :petroleum-services-coordination/actionType :petroleum-services-coordination/actorIdentity :petroleum-services-coordination/governorDecision :petroleum-services-coordination/auditTimestamp :petroleum-services-coordination/immutable :petroleum-services-coordination/relatedEntityId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An immutable audit trail entry recording actor decisions, governor approvals, and scope boundary checks for independent operational records."))
+
+  (relation :petroleum-services-coordination/serviceOrderHasDispatch
+    (:from :petroleum-services-coordination/ServiceOrder)
+    (:to :petroleum-services-coordination/CrewDispatch)
+    (:foreign-key :petroleum-services-coordination/entityId))
+
+  (relation :petroleum-services-coordination/crewDispatchAtSite
+    (:from :petroleum-services-coordination/CrewDispatch)
+    (:to :petroleum-services-coordination/SiteLogistics)
+    (:foreign-key :petroleum-services-coordination/entityId))
+
+  (relation :petroleum-services-coordination/siteLogisticsHasIncident
+    (:from :petroleum-services-coordination/SiteLogistics)
+    (:to :petroleum-services-coordination/SafetyIncident)
+    (:foreign-key :petroleum-services-coordination/entityId))
+
+  (relation :petroleum-services-coordination/governorPolicyGovernsDispatch
+    (:from :petroleum-services-coordination/GovernorPolicy)
+    (:to :petroleum-services-coordination/CrewDispatch)
+    (:foreign-key :petroleum-services-coordination/entityId))
+
+  (relation :petroleum-services-coordination/auditEntryReferencesOrder
+    (:from :petroleum-services-coordination/AuditLedgerEntry)
+    (:to :petroleum-services-coordination/ServiceOrder)
+    (:foreign-key :petroleum-services-coordination/entityId))
+
+  (action :petroleum-services-coordination/intake-service-order
+    (:target :petroleum-services-coordination/ServiceOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new service order record, validates scope boundary, and sets verification status to pending."))
+
+  (action :petroleum-services-coordination/dispatch-crew
+    (:target :petroleum-services-coordination/CrewDispatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a crew dispatch record linked to a service order, applying governor approval gates before confirmation."))
+
+  (action :petroleum-services-coordination/log-site-transport
+    (:target :petroleum-services-coordination/SiteLogistics)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a logistics coordination event including transport mode, supply manifests, and hazmat flags."))
+
+  (action :petroleum-services-coordination/escalate-safety-incident
+    (:target :petroleum-services-coordination/SafetyIncident)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Logs a safety incident and forces escalation to human review regardless of severity level."))
+
+  (action :petroleum-services-coordination/record-audit-entry
+    (:target :petroleum-services-coordination/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit ledger entry capturing actor identity, governor decision, and related entity reference."))
+
+  (action :petroleum-services-coordination/update-governor-policy
+    (:target :petroleum-services-coordination/GovernorPolicy)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Modifies an active governor policy record, updating hard-blocked actions list and approval thresholds."))
+
+)

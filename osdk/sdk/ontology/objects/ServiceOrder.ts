@@ -1,0 +1,267 @@
+import type { PropertyDef as $PropertyDef } from '@osdk/client';
+import { $osdkMetadata } from '../../OntologyMetadata.js';
+import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { CrewDispatch } from './CrewDispatch.js';
+import type { AuditLedgerEntry } from './AuditLedgerEntry.js';
+import type {
+  PropertyKeys as $PropertyKeys,
+  ObjectTypeDefinition as $ObjectTypeDefinition,
+  ObjectMetadata as $ObjectMetadata,
+} from '@osdk/client';
+import type {
+  ObjectSet as $ObjectSet,
+  Osdk as $Osdk,
+  OsdkObject as $OsdkObject,
+  PropertyValueWireToClient as $PropType,
+  SingleLinkAccessor as $SingleLinkAccessor,
+} from '@osdk/client';
+
+export namespace ServiceOrder {
+  export type PropertyKeys =
+    | 'createdAt'
+    | 'egressPermitted'
+    | 'entityId'
+    | 'estimatedDurationHours'
+    | 'executionMode'
+    | 'governanceStatus'
+    | 'intakeTimestamp'
+    | 'orderCode'
+    | 'requestedServiceType'
+    | 'scopeBoundaryCheck'
+    | 'updatedAt'
+    | 'validationDigest'
+    | 'verificationStatus';
+
+  export interface Links {
+    readonly dispatches: CrewDispatch.ObjectSet;
+    readonly referencedOrder: $SingleLinkAccessor<AuditLedgerEntry>;
+  }
+
+  export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EgressPermitted'
+     */
+    readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
+     *   display name: 'EstimatedDurationHours'
+     */
+    readonly estimatedDurationHours: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExecutionMode'
+     */
+    readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'GovernanceStatus'
+     */
+    readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IntakeTimestamp'
+     */
+    readonly intakeTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OrderCode'
+     */
+    readonly orderCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RequestedServiceType'
+     */
+    readonly requestedServiceType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScopeBoundaryCheck'
+     */
+    readonly scopeBoundaryCheck: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UpdatedAt'
+     */
+    readonly updatedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ValidationDigest'
+     */
+    readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerificationStatus'
+     */
+    readonly verificationStatus: $PropType['string'] | undefined;
+  }
+  export type StrictProps = Props;
+
+  export interface ObjectSet extends $ObjectSet<ServiceOrder, ServiceOrder.ObjectSet> {}
+
+  export type OsdkInstance<
+    OPTIONS extends never | '$rid' = never,
+    K extends keyof ServiceOrder.Props = keyof ServiceOrder.Props,
+  > = $Osdk.Instance<ServiceOrder, OPTIONS, K>;
+
+  /** @deprecated use OsdkInstance */
+  export type OsdkObject<
+    OPTIONS extends never | '$rid' = never,
+    K extends keyof ServiceOrder.Props = keyof ServiceOrder.Props,
+  > = OsdkInstance<OPTIONS, K>;
+}
+
+export interface ServiceOrder extends $ObjectTypeDefinition {
+  osdkMetadata: typeof $osdkMetadata;
+  type: 'object';
+  apiName: 'ServiceOrder';
+  primaryKeyApiName: 'entityId';
+  primaryKeyType: 'string';
+  __DefinitionMetadata?: {
+    objectSet: ServiceOrder.ObjectSet;
+    props: ServiceOrder.Props;
+    linksType: ServiceOrder.Links;
+    strictProps: ServiceOrder.StrictProps;
+    requiredProps: 'entityId';
+    apiName: 'ServiceOrder';
+    description: 'A contractor-side service order record that tracks intake, verification status, and scope boundaries for petroleum extraction support activities.';
+    displayName: 'Service Order';
+    icon: {
+      type: 'blueprint';
+      color: '#2D72D2';
+      name: 'cube';
+    };
+    implements: [];
+    interfaceMap: {
+      DomainGovernedArtifact: {};
+    };
+    inverseInterfaceMap: {
+      DomainGovernedArtifact: {};
+    };
+    links: {
+      dispatches: $ObjectMetadata.Link<CrewDispatch, true>;
+      referencedOrder: $ObjectMetadata.Link<AuditLedgerEntry, false>;
+    };
+    pluralDisplayName: '';
+    primaryKeyApiName: 'entityId';
+    primaryKeyType: 'string';
+    properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EgressPermitted'
+       */
+      egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EstimatedDurationHours'
+       */
+      estimatedDurationHours: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExecutionMode'
+       */
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'GovernanceStatus'
+       */
+      governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IntakeTimestamp'
+       */
+      intakeTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OrderCode'
+       */
+      orderCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RequestedServiceType'
+       */
+      requestedServiceType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScopeBoundaryCheck'
+       */
+      scopeBoundaryCheck: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UpdatedAt'
+       */
+      updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ValidationDigest'
+       */
+      validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerificationStatus'
+       */
+      verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+    };
+    rid: 'ri.ServiceOrder';
+    status: 'ACTIVE';
+    titleProperty: 'entityId';
+    type: 'object';
+    visibility: undefined;
+  };
+}
+
+export const ServiceOrder = {
+  type: 'object',
+  apiName: 'ServiceOrder',
+  osdkMetadata: $osdkMetadata,
+  primaryKeyApiName: 'entityId',
+  primaryKeyType: 'string',
+  internalDoNotUseMetadata: {
+    rid: 'ri.ServiceOrder',
+  },
+} satisfies ServiceOrder & { internalDoNotUseMetadata: { rid: string } } as ServiceOrder;
